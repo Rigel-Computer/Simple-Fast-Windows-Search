@@ -1,0 +1,143 @@
+# Internal Search
+
+A local file search tool for Windows – runs as a Docker container with read-only access to your drive.
+
+Search by **filename** and/or **file content** with KWIC output *(Keyword in Context: 10 words before and after each match)*.
+
+---
+
+## Features
+
+- **Title search** – filter by filename (optional)
+- **Content search** – full-text search in `.pdf`, `.md`, and `.txt` files
+- **KWIC output** – each match shown with 10 words of surrounding context
+- **Two-stage logic** – title filter runs first; content search only on matching files
+- **Web frontend** – runs in the browser at `http://localhost:8181`
+- **Read-only** – no write or delete access to your file system possible
+- **No root** – container runs as an unprivileged user
+
+---
+
+## Requirements
+
+- [Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/)
+- Docker Compose (included in Docker Desktop)
+
+---
+
+## Quick Start
+
+```bash
+# Clone the repository
+git clone https://github.com/<your-name>/internal-search.git
+cd internal-search
+
+# Build and start the container
+docker compose up --build
+```
+
+Open your browser: [http://localhost:8181](http://localhost:8181)
+
+---
+
+## Usage
+
+### Title search (optional)
+If a term is entered in the title field, **only files whose name contains that term** will be searched for content. Leave it empty to search all files regardless of name.
+
+### Content search
+The search term is matched against the full text of all filtered files.
+
+### Output
+For each match:
+- Filename
+- Full path
+- KWIC: 10 words before the match – **[MATCH]** – 10 words after
+
+---
+
+## Security
+
+### Read-Only Mount
+`C:\` is mounted into the container with the `:ro` flag:
+
+```yaml
+volumes:
+  - type: bind
+    source: C:\
+    target: /search-root
+    read_only: true
+```
+
+Write and delete operations are **blocked at kernel level by the Docker runtime** – independent of the application code.
+
+### No Root
+The container process runs as `appuser` without system privileges. Even in the event of an application vulnerability, the process has no elevated permissions.
+
+---
+
+## Configuration
+
+All settings in `docker-compose.yml` under `environment`:
+
+| Variable | Default | Description |
+|---|---|---|
+| `SEARCH_ROOT` | `/search-root` | Search path inside the container |
+| `EXCLUDE_DIRS` | `AppData,Windows,...` | Directories to skip |
+| `ALLOWED_EXTENSIONS` | `.pdf,.md,.txt` | Permitted file types |
+| `MAX_FILE_SIZE` | `102400` | Max file size in bytes (100 KB) |
+
+---
+
+## Managing the Image
+
+```bash
+# Stop the container
+docker compose down
+
+# Remove the image (once the search is done and no longer needed)
+docker rmi internal-search-app
+
+# Next start will rebuild automatically
+docker compose up --build
+```
+
+---
+
+## Project Structure
+
+```
+internal-search/
+├── Dockerfile            # Container definition, non-root user
+├── docker-compose.yml    # Orchestration, read-only mount
+├── README.md             # This file (English)
+├── README_DE.md          # German version
+├── requirements.txt      # Python dependencies
+└── app/
+    ├── main.py           # Web server (FastAPI)
+    ├── searcher.py       # Search logic & KWIC
+    └── templates/
+        └── index.html    # Web frontend
+```
+
+---
+
+## Tech Stack
+
+- **Python 3.12** – runtime
+- **FastAPI** – web framework
+- **pypdf** – PDF text extraction
+- **ThreadPoolExecutor** – parallel file parsing
+- Docker with read-only bind mount
+
+---
+
+## A Note on Language
+
+This project was developed in German – including all code comments and documentation. Since anyone can translate both text and code comments into any language within seconds using generative AI, maintaining a parallel English-commented codebase was considered unnecessary overhead. The German version (`README_DE.md`) is the primary reference.
+
+---
+
+## License
+
+MIT

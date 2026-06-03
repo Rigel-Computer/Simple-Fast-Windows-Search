@@ -1,0 +1,193 @@
+# =============================================================================
+# Internal Search – searcher.py
+# =============================================================================
+# Kerlogik der Dateisuche:
+#   1. Verzeichnisbaum traversieren, Ausschlusslisten anwenden
+#   2. Titelfilter (optional) – nur Dateien mit passendem Namen weiterreichen
+#   3. Textextraktion (.txt / .md direkt, .pdf via pypdf)
+#   4. Inhaltssuche mit KWIC-Ausgabe (10 Wörter vor/nach Treffer)
+#
+# Parallelisierung via ThreadPoolExecutor – sinnvoll da PDF-Parsing I/O+CPU
+# =============================================================================
+
+import os
+import re
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field
+
+import pypdf
+
+
+# ---------------------------------------------------------------------------
+# Konfiguration – wird aus Umgebungsvariablen geladen (siehe compose.yml)
+# ---------------------------------------------------------------------------
+
+SEARCH_ROOT = Path(os.environ.get("SEARCH_ROOT", "/search-root"))
+
+EXCLUDE_DIRS = set(
+    os.environ.get(
+        "EXCLUDE_DIRS",
+        "AppData,Windows,Program Files,Program Files (x86),node_modules,.git,venv,.venv"
+    ).split(",")
+)
+
+ALLOWED_EXTENSIONS = set(
+    os.environ.get("ALLOWED_EXTENSIONS", ".pdf,.md,.txt").split(",")
+)
+
+MAX_FILE_SIZE = int(os.environ.get("MAX_FILE_SIZE", 102400))  # 100 KB
+
+KWIC_WORDS = 10  # Wörter vor und nach dem Treffer
+
+
+# ---------------------------------------------------------------------------
+# Datenstruktur für einen einzelnen Treffer
+# ---------------------------------------------------------------------------
+
+@dataclass
+class SearchHit:
+    filepath: str           # Vollständiger Pfad
+    filename: str           # Nur Dateiname
+    match_type: str         # "title", "content", oder "both"
+    kwic: list[str] = field(default_factory=list)  # KWIC-Snippets
+
+
+# ---------------------------------------------------------------------------
+# Hilfsfunktionen
+# ---------------------------------------------------------------------------
+
+def _is_excluded(path: Path) -> bool:
+    """Prüft ob ein Verzeichnis auf der Ausschlussliste steht."""
+    return path.name in EXCLUDE_DIRS
+
+
+def _extract_text(filepath: Path) -> str:
+    """
+    Extrahiert den Textinhalt einer Datei.
+    .txt / .md → direkt lesen
+    .pdf       → pypdf
+    Gibt leeren String zurück bei Fehler oder zu großer Datei.
+    """
+    try:
+        if filepath.stat().st_size > MAX_FILE_SIZE:
+            return ""
+
+        ext = filepath.suffix.lower()
+
+        if ext in (".txt", ".md"):
+            return filepath.read_text(encoding="utf-8", errors="ignore")
+
+        if ext == ".pdf":
+            reader = pypdf.PdfReader(str(filepath))
+            return " ".join(
+                page.extract_text() or "" for page in reader.pages
+            )
+
+    except Exception:
+        # Einzelne Dateifehler sollen die Gesamtsuche nicht abbrechen
+        return ""
+
+    return ""
+
+
+def _build_kwic(text: str, keyword: str, context: int = KWIC_WORDS) -> list[str]:
+    """
+    Findet alle Vorkommen von keyword im Text und gibt KWIC-Snippets zurück.
+    Groß-/Kleinschreibung wird ignoriert.
+    Gibt eine Liste von Strings zurück, je einen pro Treffer.
+    """
+    words = text.split()
+    keyword_lower = keyword.lower()
+    snippets = []
+
+    for i, word in enumerate(words):
+        if keyword_lower in word.lower():
+            start = max(0, i - context)
+            end = min(len(words), i + context + 1)
+
+            before = " ".join(words[start:i])
+            match  = words[i]
+            after  = " ".join(words[i + 1:end])
+
+            snippets.append(f"{before} >>> {match} <<< {after}".strip())
+
+    return snippets
+
+
+# ---------------------------------------------------------------------------
+# Haupt-Suchfunktion
+# ---------------------------------------------------------------------------
+
+def collect_files(title_query: str | None) -> list[Path]:
+    """
+    Traversiert den Suchpfad und gibt alle passenden Dateien zurück.
+    Wendet Ausschlusslisten und optionalen Titelfilter an.
+    """
+    results = []
+    title_lower = title_query.lower() if title_query else None
+
+    for dirpath, dirs, files in os.walk(SEARCH_ROOT):
+        # Ausgeschlossene Verzeichnisse in-place entfernen (os.walk überspringt sie dann)
+        dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+
+        for filename in files:
+            filepath = Path(dirpath) / filename
+
+            if filepath.suffix.lower() not in ALLOWED_EXTENSIONS:
+                continue
+
+            # Titelfilter: nur anwenden wenn ein Begriff eingegeben wurde
+            if title_lower and title_lower not in filename.lower():
+                continue
+
+            results.append(filepath)
+
+    return results
+
+
+def search(title_query: str | None, content_query: str | None) -> list[SearchHit]:
+    """
+    Führt die zweistufige Suche durch:
+      1. Dateien sammeln (mit optionalem Titelfilter)
+      2. Inhaltssuche parallel auf gefilterten Dateien
+
+    Gibt eine Liste von SearchHit-Objekten zurück.
+    """
+    files = collect_files(title_query)
+
+    # Kein Inhalts-Suchbegriff → nur Titelmatches zurückgeben
+    if not content_query:
+        return [
+            SearchHit(
+                filepath=str(f),
+                filename=f.name,
+                match_type="title"
+            )
+            for f in files
+        ]
+
+    hits = []
+    content_lower = content_query.lower()
+
+    def process(filepath: Path) -> SearchHit | None:
+        text = _extract_text(filepath)
+        if not text or content_lower not in text.lower():
+            return None
+        kwic = _build_kwic(text, content_query)
+        match_type = "both" if title_query else "content"
+        return SearchHit(
+            filepath=str(filepath),
+            filename=filepath.name,
+            match_type=match_type,
+            kwic=kwic
+        )
+
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        futures = {executor.submit(process, f): f for f in files}
+        for future in as_completed(futures):
+            result = future.result()
+            if result:
+                hits.append(result)
+
+    return hits

@@ -1,0 +1,15 @@
+# =============================================================================
+# Internal Search – Python-Abhängigkeiten
+# =============================================================================
+
+# Webframework
+fastapi==0.111.0
+
+# ASGI-Server
+uvicorn==0.29.0
+
+# PDF-Textextraktion
+pypdf==4.2.0
+
+# Multipart-Support für FastAPI (Formulare)
+python-multipart==0.0.9

@@ -1,0 +1,43 @@
+# =============================================================================
+# Internal Search – docker-compose.yml
+# =============================================================================
+# Zweck:
+#   Orchestriert den Internal-Search-Container. Startet einen lokalen
+#   Webserver auf Port 8181, über den Dateien auf der Host-SSD durchsucht
+#   werden können – nach Dateititel und/oder Dateiinhalt.
+#
+# Erster Start (Image noch nicht vorhanden):
+#   docker compose up --build
+#   → baut das Image automatisch aus dem Dockerfile
+#
+# Folgestarts (Image vorhanden):
+#   docker compose up
+#
+# Nach erfolgreicher Suche – Image und Container entfernen:
+#   docker compose down
+#   docker rmi internal-search-app
+#
+# Zugriff:
+#   Browser → http://localhost:8181
+#
+# Sicherheitshinweis zum Volume-Mount:
+#   Das Laufwerk C:\ wird mit dem Flag ":ro" (read-only) eingebunden.
+#   Der Container kann NICHT schreiben oder löschen – auf Kernel-Ebene
+#   durch die Docker-Runtime blockiert, unabhängig vom Anwendungscode.
+# =============================================================================
+
+services:
+   internal-search:
+      build: .
+      image: internal-search-app
+      container_name: internal-search
+      ports:
+         - "8181:8181"
+      volumes:
+         - C:\:/search-root:ro
+      environment:
+         - SEARCH_ROOT=/search-root
+         - EXCLUDE_DIRS=AppData,Windows,Program Files,Program Files (x86),node_modules,.git,venv,.venv
+         - ALLOWED_EXTENSIONS=.pdf,.md,.txt
+         - MAX_FILE_SIZE=102400
+      restart: "no"
