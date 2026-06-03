@@ -1,62 +1,137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Internal Search</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Internal Search</title>
+      <link rel="stylesheet" href="style.css" />
+   </head>
+   <body>
+      <header>
+         <h1>⌕ INTERNAL SEARCH</h1>
+         <span class="badge">.pdf · .md · .txt · read-only</span>
+      </header>
 
-  <header>
-    <h1>⌕ INTERNAL SEARCH</h1>
-    <span class="badge">.pdf · .md · .txt · read-only</span>
-  </header>
+      <form class="form" id="searchForm">
+         <!-- Suchmodus -->
+         <div class="field">
+            <label>Suchmodus</label>
+            <div class="radio-group">
+               <label class="radio-label">
+                  <input type="radio" name="mode" value="title_only" /> Nur
+                  Titel
+               </label>
+               <label class="radio-label">
+                  <input type="radio" name="mode" value="both" checked /> Titel
+                  + Inhalt
+               </label>
+               <label class="radio-label">
+                  <input type="radio" name="mode" value="content_only" /> Nur
+                  Inhalt
+               </label>
+            </div>
+         </div>
 
-  <form class="form" id="searchForm">
-    <div class="field">
-      <label>Dateititel <em>optional – leer lassen = alle Dateien</em></label>
-      <input type="text" id="title_query" name="title_query"
-             placeholder="z.B. rechnung, notiz, protokoll …"
-             autocomplete="off" spellcheck="false">
-    </div>
-    <div class="field">
-      <label>Inhalt / Suchbegriff</label>
-      <input type="text" id="content_query" name="content_query"
-             placeholder="z.B. Projektname, Begriff, Datum …"
-             autocomplete="off" spellcheck="false">
-    </div>
-    <div class="btn-row">
-      <button type="submit" class="btn" id="btnSearch">SUCHEN</button>
-      <button type="button" class="btn btn-stop" id="btnStop" style="display:none" onclick="stopSearch()">⏹ STOPPEN</button>
-    </div>
-  </form>
+         <!-- Titelfeld -->
+         <div class="field" id="fieldTitle">
+            <label
+               >Dateititel
+               <em>optional bei „Titel + Inhalt" und „Nur Inhalt"</em></label
+            >
+            <input
+               type="text"
+               id="title_query"
+               name="title_query"
+               placeholder="z.B. rechnung, notiz, protokoll …"
+               autocomplete="off"
+               spellcheck="false"
+            />
+         </div>
 
-  <div id="results">
-    <div class="empty"><span class="icon">⌕</span>Suchbegriff eingeben und loslegen.</div>
-  </div>
+         <!-- Inhaltsfeld -->
+         <div class="field" id="fieldContent">
+            <label>Inhalt / Suchbegriff</label>
+            <input
+               type="text"
+               id="content_query"
+               name="content_query"
+               placeholder="z.B. Projektname, Begriff, Datum …"
+               autocomplete="off"
+               spellcheck="false"
+            />
+         </div>
 
-  <script>
-    async function stopSearch() {
-      await fetch('/stop', { method: 'POST' });
-    }
+         <div class="btn-row">
+            <button type="submit" class="btn" id="btnSearch">SUCHEN</button>
+            <button
+               type="button"
+               class="btn btn-stop"
+               id="btnStop"
+               style="display: none"
+               onclick="stopSearch()"
+            >
+               ⏹ STOPPEN
+            </button>
+         </div>
+      </form>
 
-    document.getElementById('searchForm').addEventListener('submit', async function(e) {
-      e.preventDefault();
+      <div id="results">
+         <div class="empty">
+            <span class="icon">⌕</span>Suchbegriff eingeben und loslegen.
+         </div>
+      </div>
 
-      document.getElementById('btnSearch').disabled = true;
-      document.getElementById('btnStop').style.display = 'inline-block';
-      document.getElementById('results').innerHTML = '<div class="empty"><span class="icon">⟳</span>Suche läuft …</div>';
+      <script>
+         // Felder ein-/ausblenden je nach Modus
+         function updateFields() {
+            const mode = document.querySelector(
+               'input[name="mode"]:checked',
+            ).value;
+            document.getElementById("fieldTitle").style.display =
+               mode === "content_only" ? "none" : "";
+            document.getElementById("fieldContent").style.display =
+               mode === "title_only" ? "none" : "";
+         }
 
-      const data = new FormData(this);
-      const resp = await fetch('/search', { method: 'POST', body: data });
-      const html = await resp.text();
-      document.getElementById('results').innerHTML = html;
+         document
+            .querySelectorAll('input[name="mode"]')
+            .forEach((r) => r.addEventListener("change", updateFields));
+         updateFields();
 
-      document.getElementById('btnSearch').disabled = false;
-      document.getElementById('btnStop').style.display = 'none';
-    });
-  </script>
+         async function stopSearch() {
+            await fetch("/stop", { method: "POST" });
+         }
 
-</body>
+         document
+            .getElementById("searchForm")
+            .addEventListener("submit", async function (e) {
+               e.preventDefault();
+
+               const mode = document.querySelector(
+                  'input[name="mode"]:checked',
+               ).value;
+               const data = new FormData(this);
+
+               // Felder die im aktuellen Modus irrelevant sind leeren
+               if (mode === "title_only") data.set("content_query", "");
+               if (mode === "content_only") data.set("title_query", "");
+
+               document.getElementById("btnSearch").disabled = true;
+               document.getElementById("btnStop").style.display =
+                  "inline-block";
+               document.getElementById("results").innerHTML =
+                  '<div class="empty"><span class="icon">⟳</span>Suche läuft …</div>';
+
+               const resp = await fetch("/search", {
+                  method: "POST",
+                  body: data,
+               });
+               const html = await resp.text();
+               document.getElementById("results").innerHTML = html;
+
+               document.getElementById("btnSearch").disabled = false;
+               document.getElementById("btnStop").style.display = "none";
+            });
+      </script>
+   </body>
 </html>
