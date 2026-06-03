@@ -2,7 +2,7 @@
 
 A local file search tool for Windows – runs as a Docker container with read-only access to your drive.
 
-Search by **filename** and/or **file content** with KWIC output *(Keyword in Context: 10 words before and after each match)*.
+Search by **filename** and/or **file content** with KWIC output _(Keyword in Context: 10 words before and after each match)_.
 
 ---
 
@@ -38,18 +38,26 @@ docker compose up --build
 
 Open your browser: [http://localhost:8181](http://localhost:8181)
 
+> **Note:** The `docker-compose.yml` includes `pull_policy: build` to force a local build.
+> Without it, Docker fails with `pull access denied for internal-search-app` on first run
+> because it tries to pull the image from a registry instead of building it locally.
+
 ---
 
 ## Usage
 
 ### Title search (optional)
+
 If a term is entered in the title field, **only files whose name contains that term** will be searched for content. Leave it empty to search all files regardless of name.
 
 ### Content search
+
 The search term is matched against the full text of all filtered files.
 
 ### Output
+
 For each match:
+
 - Filename
 - Full path
 - KWIC: 10 words before the match – **[MATCH]** – 10 words after
@@ -59,19 +67,18 @@ For each match:
 ## Security
 
 ### Read-Only Mount
+
 `C:\` is mounted into the container with the `:ro` flag:
 
 ```yaml
 volumes:
-  - type: bind
-    source: C:\
-    target: /search-root
-    read_only: true
+   - C:\:/search-root:ro
 ```
 
 Write and delete operations are **blocked at kernel level by the Docker runtime** – independent of the application code.
 
 ### No Root
+
 The container process runs as `appuser` without system privileges. Even in the event of an application vulnerability, the process has no elevated permissions.
 
 ---
@@ -80,12 +87,12 @@ The container process runs as `appuser` without system privileges. Even in the e
 
 All settings in `docker-compose.yml` under `environment`:
 
-| Variable | Default | Description |
-|---|---|---|
-| `SEARCH_ROOT` | `/search-root` | Search path inside the container |
-| `EXCLUDE_DIRS` | `AppData,Windows,...` | Directories to skip |
-| `ALLOWED_EXTENSIONS` | `.pdf,.md,.txt` | Permitted file types |
-| `MAX_FILE_SIZE` | `102400` | Max file size in bytes (100 KB) |
+| Variable             | Default               | Description                      |
+| -------------------- | --------------------- | -------------------------------- |
+| `SEARCH_ROOT`        | `/search-root`        | Search path inside the container |
+| `EXCLUDE_DIRS`       | `AppData,Windows,...` | Directories to skip              |
+| `ALLOWED_EXTENSIONS` | `.pdf,.md,.txt`       | Permitted file types             |
+| `MAX_FILE_SIZE`      | `102400`              | Max file size in bytes (100 KB)  |
 
 ---
 
@@ -117,7 +124,8 @@ internal-search/
     ├── main.py           # Web server (FastAPI)
     ├── searcher.py       # Search logic & KWIC
     └── templates/
-        └── index.html    # Web frontend
+        ├── index.html    # Web frontend
+        └── style.css     # Stylesheet (Winter Pine)
 ```
 
 ---

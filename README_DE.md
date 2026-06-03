@@ -2,7 +2,7 @@
 
 Lokales Suchwerkzeug für selbst erstellte Dateien auf Windows – läuft als Docker-Container mit Read-Only-Zugriff auf die Festplatte.
 
-Suche nach **Dateititel** und/oder **Dateiinhalt** mit KWIC-Ausgabe *(Keyword in Context: 10 Wörter vor und nach dem Treffer)*.
+Suche nach **Dateititel** und/oder **Dateiinhalt** mit KWIC-Ausgabe _(Keyword in Context: 10 Wörter vor und nach dem Treffer)_.
 
 ---
 
@@ -38,18 +38,26 @@ docker compose up --build
 
 Browser öffnen: [http://localhost:8181](http://localhost:8181)
 
+> **Hinweis:** Die `docker-compose.yml` enthält `pull_policy: build`, damit Docker das Image lokal baut.
+> Ohne diesen Eintrag schlägt der Start mit `pull access denied for internal-search-app` fehl,
+> weil Docker versucht das Image aus einem Registry zu pullen statt es lokal zu bauen.
+
 ---
 
 ## Verwendung
 
 ### Titelsuche (optional)
+
 Wird ein Begriff im Titelfeld eingegeben, werden **nur Dateien durchsucht, deren Name diesen Begriff enthält**. Bleibt das Feld leer, wird der Titel ignoriert und alle Dateien werden auf den Inhalt geprüft.
 
 ### Inhaltssuche
+
 Der Suchbegriff wird im Volltext der gefilterten Dateien gesucht.
 
 ### Ausgabe
+
 Für jeden Treffer:
+
 - Dateiname
 - Vollständiger Pfad
 - KWIC: 10 Wörter vor dem Treffer – **[TREFFER]** – 10 Wörter danach
@@ -59,19 +67,18 @@ Für jeden Treffer:
 ## Sicherheit
 
 ### Read-Only Mount
+
 `C:\` wird mit dem `:ro`-Flag in den Container eingebunden:
 
 ```yaml
 volumes:
-  - type: bind
-    source: C:\
-    target: /search-root
-    read_only: true
+   - C:\:/search-root:ro
 ```
 
 Schreib- und Löschoperationen werden auf **Kernel-Ebene durch die Docker-Runtime blockiert** – unabhängig vom Anwendungscode.
 
 ### Kein Root
+
 Der Container-Prozess läuft als `appuser` ohne Systemrechte. Selbst bei einer Schwachstelle in der Anwendung hat der Prozess keine erhöhten Berechtigungen.
 
 ---
@@ -80,12 +87,12 @@ Der Container-Prozess läuft als `appuser` ohne Systemrechte. Selbst bei einer S
 
 Alle Einstellungen in `docker-compose.yml` unter `environment`:
 
-| Variable | Standard | Beschreibung |
-|---|---|---|
-| `SEARCH_ROOT` | `/search-root` | Suchpfad im Container |
-| `EXCLUDE_DIRS` | `AppData,Windows,...` | Ignorierte Verzeichnisse |
-| `ALLOWED_EXTENSIONS` | `.pdf,.md,.txt` | Erlaubte Dateitypen |
-| `MAX_FILE_SIZE` | `102400` | Max. Dateigröße in Bytes (100 KB) |
+| Variable             | Standard              | Beschreibung                      |
+| -------------------- | --------------------- | --------------------------------- |
+| `SEARCH_ROOT`        | `/search-root`        | Suchpfad im Container             |
+| `EXCLUDE_DIRS`       | `AppData,Windows,...` | Ignorierte Verzeichnisse          |
+| `ALLOWED_EXTENSIONS` | `.pdf,.md,.txt`       | Erlaubte Dateitypen               |
+| `MAX_FILE_SIZE`      | `102400`              | Max. Dateigröße in Bytes (100 KB) |
 
 ---
 
@@ -110,13 +117,15 @@ docker compose up --build
 internal-search/
 ├── Dockerfile            # Container-Definition, non-root User
 ├── docker-compose.yml    # Orchestrierung, Read-Only Mount
-├── README.md             # Diese Datei
+├── README.md             # Englische Version
+├── README_DE.md          # Diese Datei
 ├── requirements.txt      # Python-Abhängigkeiten
 └── app/
     ├── main.py           # Webserver (FastAPI)
     ├── searcher.py       # Such-Logik & KWIC
     └── templates/
-        └── index.html    # Webfrontend
+        ├── index.html    # Webfrontend
+        └── style.css     # Stylesheet (Winter Pine)
 ```
 
 ---

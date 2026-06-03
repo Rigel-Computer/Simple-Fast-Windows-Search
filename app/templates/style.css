@@ -1,0 +1,281 @@
+/* =============================================================================
+   Internal Search – style.css
+   Farbpalette: Winter Pine (Grau-Grün, hell)
+   #F220B4B = Eingabefelder-Hintergrund (sehr helles Graugrün)
+   #PEE030   = Akzentfarbe (gedämpftes Grün)
+   Überschrift: dunkles Graugrün
+   Hintergrund: helles Grau-Weiß
+   ============================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap');
+
+:root {
+  /* Winter Pine – aus der Farbpalette */
+  --bg:           #f0f2ee;        /* Seitenhintergrund: sehr helles Graugrün */
+  --surface:      #ffffff;        /* Karten/Felder: weiß */
+  --surface-alt:  #e8ece6;        /* Eingabefelder, leicht getönt */
+  --border:       #c8d0c2;        /* Rahmen: gedämpftes Graugrün */
+  --accent:       #4a7c59;        /* Hauptakzent: Winter-Pine-Grün */
+  --accent-light: #d4e4d0;        /* Akzent aufgehellt – Hover, Badges */
+  --accent-dark:  #2f5c3a;        /* Akzent dunkler – aktive States */
+  --text:         #2a3428;        /* Haupttext: fast schwarz, grünlich */
+  --text-dim:     #7a8f76;        /* Sekundärtext: gedämpftes Grün */
+  --error:        #b05050;        /* Fehler: ruhiges Rot */
+  --success:      #3d7a50;        /* Erfolg: etwas heller als Akzent */
+  --mono:         'IBM Plex Mono', monospace;
+  --sans:         'IBM Plex Sans', sans-serif;
+  --radius:       6px;
+  --shadow:       0 1px 4px rgba(42, 52, 40, 0.08);
+}
+
+/* Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Basis */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 2.5rem 1rem;
+}
+
+/* ── Header ── */
+header {
+  max-width: 800px;
+  margin: 0 auto 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 1rem;
+}
+
+header h1 {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  letter-spacing: 0.06em;
+}
+
+header .badge {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  background: var(--accent-light);
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+}
+
+/* ── Suchformular ── */
+.form {
+  max-width: 800px;
+  margin: 0 auto 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.field label em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-dim);
+  opacity: 0.7;
+  margin-left: 0.5rem;
+  font-size: 0.65rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.field input {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.15);
+}
+
+.field input::placeholder {
+  color: var(--text-dim);
+  opacity: 0.55;
+}
+
+/* ── Button ── */
+.btn {
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  border: none;
+  padding: 0.65rem 1.75rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  justify-self: start;
+  transition: background 0.15s;
+}
+
+.btn:hover  { background: var(--accent-dark); }
+.btn:active { background: var(--accent-dark); opacity: 0.85; }
+
+/* ── Fehler ── */
+.error {
+  max-width: 800px;
+  margin: 0 auto 1.5rem;
+  background: rgba(176, 80, 80, 0.07);
+  border: 1px solid rgba(176, 80, 80, 0.3);
+  color: var(--error);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius);
+}
+
+/* ── Ergebnis-Header ── */
+.result-header {
+  max-width: 800px;
+  margin: 0 auto 1rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.count      { color: var(--success); font-weight: 600; }
+.no-results { color: var(--error); }
+
+/* ── Treffer-Karte ── */
+.hit {
+  max-width: 800px;
+  margin: 0 auto 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.hit-header {
+  background: var(--accent-light);
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.hit-filename {
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+
+.hit-path {
+  padding: 0.45rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  word-break: break-all;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* ── KWIC ── */
+.kwic-list {
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.kwic-item {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+  padding: 0.35rem 0.6rem;
+  border-left: 2px solid var(--accent-light);
+}
+
+.kwic-match {
+  color: var(--accent-dark);
+  font-weight: 600;
+  background: var(--accent-light);
+  padding: 0.05rem 0.25rem;
+  border-radius: 3px;
+}
+
+/* ── Leerzustand ── */
+.empty {
+  max-width: 800px;
+  margin: 4rem auto;
+  text-align: center;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.empty .icon {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 0.75rem;
+  opacity: 0.25;
+}
+
+/* ── Button-Reihe (Suchen + Stoppen) ── */
+.btn-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-stop {
+  background: var(--error);
+  color: #ffffff;
+}
+
+.btn-stop:hover { background: #8a3a3a; }
+
+/* ── Abgebrochen-Hinweis ── */
+.stopped {
+  color: #c0823a;
+  font-weight: 600;
+}

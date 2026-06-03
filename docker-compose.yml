@@ -29,6 +29,7 @@
 services:
    internal-search:
       build: .
+      pull_policy: build
       image: internal-search-app
       container_name: internal-search
       ports:
@@ -37,7 +38,11 @@ services:
          - C:\:/search-root:ro
       environment:
          - SEARCH_ROOT=/search-root
-         - EXCLUDE_DIRS=AppData,Windows,Program Files,Program Files (x86),node_modules,.git,venv,.venv
+         # Ausgeschlossene Verzeichnisse – Punkt-Verzeichnisse (.git, .claude etc.)
+         # werden zusätzlich automatisch im Code ausgeschlossen
+         - EXCLUDE_DIRS=AppData,Windows,Program Files,Program Files (x86),node_modules,venv,Temp,Cache,Thumbnails,$RECYCLE.BIN,System Volume Information
          - ALLOWED_EXTENSIONS=.pdf,.md,.txt
+         # Dateigröße: nur Dateien zwischen 3 KB und 100 KB
+         - MIN_FILE_SIZE=3072
          - MAX_FILE_SIZE=102400
       restart: "no"
