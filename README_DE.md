@@ -32,6 +32,9 @@ Suche nach **Dateititel** und/oder **Dateiinhalt** mit KWIC-Ausgabe _(Keyword in
 git clone https://github.com/<dein-name>/internal-search.git
 cd internal-search
 
+# Konfiguration kopieren und bei Bedarf anpassen
+copy .env.example .env
+
 # Container bauen und starten
 docker compose up --build
 ```
@@ -85,14 +88,17 @@ Der Container-Prozess läuft als `appuser` ohne Systemrechte. Selbst bei einer S
 
 ## Konfiguration
 
-Alle Einstellungen in `docker-compose.yml` unter `environment`:
+Alle Einstellungen in `.env` (aus `.env.example` kopieren):
 
-| Variable             | Standard              | Beschreibung                      |
-| -------------------- | --------------------- | --------------------------------- |
-| `SEARCH_ROOT`        | `/search-root`        | Suchpfad im Container             |
-| `EXCLUDE_DIRS`       | `AppData,Windows,...` | Ignorierte Verzeichnisse          |
-| `ALLOWED_EXTENSIONS` | `.pdf,.md,.txt`       | Erlaubte Dateitypen               |
-| `MAX_FILE_SIZE`      | `102400`              | Max. Dateigröße in Bytes (100 KB) |
+| Variable             | Standard              | Beschreibung                           |
+| -------------------- | --------------------- | -------------------------------------- |
+| `SEARCH_ROOT`        | `/search-root`        | Suchpfad im Container                  |
+| `EXCLUDE_DIRS`       | `AppData,Windows,...` | Ignorierte Verzeichnisse (kommagetrennt) |
+| `ALLOWED_EXTENSIONS` | `.pdf,.md,.txt`       | Erlaubte Dateitypen                    |
+| `MIN_FILE_SIZE`      | `3072`                | Min. Dateigröße in Bytes (3 KB)        |
+| `MAX_FILE_SIZE`      | `102400`              | Max. Dateigröße in Bytes (100 KB)      |
+
+Punkt-Verzeichnisse (`.git`, `.vs`, `.venv` …) werden unabhängig von `EXCLUDE_DIRS` automatisch ausgeschlossen.
 
 ---
 
@@ -117,6 +123,7 @@ docker compose up --build
 internal-search/
 ├── Dockerfile            # Container-Definition, non-root User
 ├── docker-compose.yml    # Orchestrierung, Read-Only Mount
+├── .env.example          # Konfigurationsvorlage (→ als .env kopieren)
 ├── README.md             # Englische Version
 ├── README_DE.md          # Diese Datei
 ├── requirements.txt      # Python-Abhängigkeiten

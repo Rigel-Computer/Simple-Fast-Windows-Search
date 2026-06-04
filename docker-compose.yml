@@ -1,29 +1,16 @@
 # =============================================================================
 # Internal Search – docker-compose.yml
 # =============================================================================
-# Zweck:
-#   Orchestriert den Internal-Search-Container. Startet einen lokalen
-#   Webserver auf Port 8181, über den Dateien auf der Host-SSD durchsucht
-#   werden können – nach Dateititel und/oder Dateiinhalt.
+# Konfiguration: .env.example → .env kopieren und anpassen
 #
-# Erster Start (Image noch nicht vorhanden):
-#   docker compose up --build
-#   → baut das Image automatisch aus dem Dockerfile
+# Erster Start:  docker compose up --build
+# Folgestarts:   docker compose up
+# Stoppen:       docker compose down  (optional: docker rmi internal-search-app)
 #
-# Folgestarts (Image vorhanden):
-#   docker compose up
+# Zugriff: http://localhost:8181
 #
-# Nach erfolgreicher Suche – Image und Container entfernen:
-#   docker compose down
-#   docker rmi internal-search-app
-#
-# Zugriff:
-#   Browser → http://localhost:8181
-#
-# Sicherheitshinweis zum Volume-Mount:
-#   Das Laufwerk C:\ wird mit dem Flag ":ro" (read-only) eingebunden.
-#   Der Container kann NICHT schreiben oder löschen – auf Kernel-Ebene
-#   durch die Docker-Runtime blockiert, unabhängig vom Anwendungscode.
+# Sicherheitshinweis: C:\ wird mit :ro (read-only) eingebunden –
+# Schreiben und Löschen sind auf Kernel-Ebene blockiert.
 # =============================================================================
 
 services:
@@ -36,13 +23,6 @@ services:
          - "8181:8181"
       volumes:
          - C:\:/search-root:ro
-      environment:
-         - SEARCH_ROOT=/search-root
-         # Ausgeschlossene Verzeichnisse – Punkt-Verzeichnisse (.git, .claude etc.)
-         # werden zusätzlich automatisch im Code ausgeschlossen
-         - EXCLUDE_DIRS=AppData,Windows,Program Files,Program Files (x86),node_modules,venv,Temp,Cache,Thumbnails,$RECYCLE.BIN,System Volume Information
-         - ALLOWED_EXTENSIONS=.pdf,.md,.txt
-         # Dateigröße: nur Dateien zwischen 3 KB und 100 KB
-         - MIN_FILE_SIZE=3072
-         - MAX_FILE_SIZE=102400
+      env_file:
+         - .env
       restart: "no"

@@ -32,6 +32,9 @@ Search by **filename** and/or **file content** with KWIC output _(Keyword in Con
 git clone https://github.com/<your-name>/internal-search.git
 cd internal-search
 
+# Copy configuration and adjust if needed
+copy .env.example .env
+
 # Build and start the container
 docker compose up --build
 ```
@@ -85,14 +88,17 @@ The container process runs as `appuser` without system privileges. Even in the e
 
 ## Configuration
 
-All settings in `docker-compose.yml` under `environment`:
+All settings in `.env` (copy from `.env.example`):
 
-| Variable             | Default               | Description                      |
-| -------------------- | --------------------- | -------------------------------- |
-| `SEARCH_ROOT`        | `/search-root`        | Search path inside the container |
-| `EXCLUDE_DIRS`       | `AppData,Windows,...` | Directories to skip              |
-| `ALLOWED_EXTENSIONS` | `.pdf,.md,.txt`       | Permitted file types             |
-| `MAX_FILE_SIZE`      | `102400`              | Max file size in bytes (100 KB)  |
+| Variable             | Default               | Description                           |
+| -------------------- | --------------------- | ------------------------------------- |
+| `SEARCH_ROOT`        | `/search-root`        | Search path inside the container      |
+| `EXCLUDE_DIRS`       | `AppData,Windows,...` | Directories to skip (comma-separated) |
+| `ALLOWED_EXTENSIONS` | `.pdf,.md,.txt`       | Permitted file types                  |
+| `MIN_FILE_SIZE`      | `3072`                | Min file size in bytes (3 KB)         |
+| `MAX_FILE_SIZE`      | `102400`              | Max file size in bytes (100 KB)       |
+
+Dot-directories (`.git`, `.vs`, `.venv` …) are always excluded automatically, regardless of `EXCLUDE_DIRS`.
 
 ---
 
@@ -117,6 +123,7 @@ docker compose up --build
 internal-search/
 ├── Dockerfile            # Container definition, non-root user
 ├── docker-compose.yml    # Orchestration, read-only mount
+├── .env.example          # Configuration template (copy to .env)
 ├── README.md             # This file (English)
 ├── README_DE.md          # German version
 ├── requirements.txt      # Python dependencies
