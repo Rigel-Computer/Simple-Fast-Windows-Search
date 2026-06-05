@@ -130,6 +130,8 @@
          async function stopSearch() {
             await fetch("/stop", { method: "POST" });
             stopPolling();
+            document.getElementById("results").innerHTML =
+               '<div class="empty"><span class="icon">⏹</span>Wird abgebrochen …</div>';
          }
 
          document
