@@ -12,6 +12,7 @@ Search by **filename** and/or **file content** with KWIC output _(Keyword in Con
 - **Content search** – full-text search in `.pdf`, `.md`, and `.txt` files
 - **KWIC output** – each match shown with 10 words of surrounding context
 - **Two-stage logic** – title filter runs first; content search only on matching files
+- **Live progress** – current directory and file count shown during search
 - **Web frontend** – runs in the browser at `http://localhost:8181`
 - **Read-only** – no write or delete access to your file system possible
 - **No root** – container runs as an unprivileged user
@@ -32,8 +33,9 @@ Search by **filename** and/or **file content** with KWIC output _(Keyword in Con
 git clone https://github.com/<your-name>/internal-search.git
 cd internal-search
 
-# Copy configuration and adjust if needed
-copy .env.example .env
+# Choose and copy a configuration preset (see Configuration section):
+copy .env.example .env              # Standard: Windows system folders
+# copy .env.devops.example .env.devops  # Development/CMS: + frameworks, TYPO3, WordPress …
 
 # Build and start the container
 docker compose up --build
@@ -88,7 +90,24 @@ The container process runs as `appuser` without system privileges. Even in the e
 
 ## Configuration
 
-All settings in `.env` (copy from `.env.example`):
+### Choose a preset
+
+Two ready-to-use configuration presets are available:
+
+| File | Contents | For whom |
+| ---- | -------- | -------- |
+| `.env.example` | Windows system folders | Regular users |
+| `.env.devops.example` | Windows + frameworks, TYPO3, WordPress, Python, C++, Go … | Developers / CMS |
+
+Copy the desired preset and uncomment the matching line in `docker-compose.yml`:
+
+```bash
+copy .env.example .env
+# or
+copy .env.devops.example .env.devops
+```
+
+### Variables
 
 | Variable             | Default               | Description                           |
 | -------------------- | --------------------- | ------------------------------------- |
@@ -121,18 +140,19 @@ docker compose up --build
 
 ```
 internal-search/
-├── Dockerfile            # Container definition, non-root user
-├── docker-compose.yml    # Orchestration, read-only mount
-├── .env.example          # Configuration template (copy to .env)
-├── README.md             # This file (English)
-├── README_DE.md          # German version
-├── requirements.txt      # Python dependencies
+├── Dockerfile               # Container definition, non-root user
+├── docker-compose.yml       # Orchestration, read-only mount
+├── .env.example             # Preset: Windows system folders
+├── .env.devops.example      # Preset: + frameworks, TYPO3, WordPress, Python …
+├── README.md                # This file (English)
+├── README_DE.md             # German version
+├── requirements.txt         # Python dependencies
 └── app/
-    ├── main.py           # Web server (FastAPI)
-    ├── searcher.py       # Search logic & KWIC
+    ├── main.py              # Web server (FastAPI)
+    ├── searcher.py          # Search logic & KWIC
     └── templates/
-        ├── index.html    # Web frontend
-        └── style.css     # Stylesheet (Winter Pine)
+        ├── index.html       # Web frontend
+        └── style.css        # Stylesheet (Winter Pine)
 ```
 
 ---

@@ -6,9 +6,12 @@
 __pycache__/
 *.py[cod]
 *.pyo
-.env
 .venv/
 venv/
+
+# Lokale Konfiguration (aus .example-Dateien erzeugt, nie einchecken)
+.env*
+!.env*.example
 
 # Docker
 .docker/

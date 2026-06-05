@@ -24,5 +24,6 @@ services:
       volumes:
          - C:\:/search-root:ro
       env_file:
-         - .env
+         - .env              # Standard:    copy .env.example .env
+         # - .env.devops     # Entwicklung: copy .env.devops.example .env.devops
       restart: "no"
