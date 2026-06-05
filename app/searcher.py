@@ -49,6 +49,8 @@ KWIC_WORDS = 10  # Wörter vor und nach dem Treffer
 
 stop_event = threading.Event()
 
+_status: dict = {"phase": "idle", "current_dir": "", "files_found": 0, "files_done": 0}
+
 
 # ---------------------------------------------------------------------------
 # Datenstruktur für einen einzelnen Treffer
@@ -130,6 +132,7 @@ def collect_files(title_query: str | None) -> list[Path]:
     title_lower = title_query.lower() if title_query else None
 
     for dirpath, dirs, files in os.walk(SEARCH_ROOT):
+        _status["current_dir"] = dirpath
         # Punkt-Verzeichnisse und Ausschlussliste – in-place filtern
         dirs[:] = [
             d for d in dirs
@@ -160,10 +163,14 @@ def search(title_query: str | None, content_query: str | None) -> list[SearchHit
     Prüft nach jeder Datei ob stop_event gesetzt wurde (lazy stop).
     """
     stop_event.clear()
+    _status.update({"phase": "collecting", "current_dir": "", "files_found": 0, "files_done": 0})
     files = collect_files(title_query)
+    _status["files_found"] = len(files)
+    _status["phase"] = "processing"
 
     # Kein Inhalts-Suchbegriff → nur Titelmatches zurückgeben
     if not content_query:
+        _status["phase"] = "done"
         return [
             SearchHit(filepath=str(f), filename=f.name, match_type="title")
             for f in files
@@ -176,7 +183,9 @@ def search(title_query: str | None, content_query: str | None) -> list[SearchHit
         # Lazy stop: nach jeder Datei prüfen
         if stop_event.is_set():
             return None
+        _status["current_dir"] = str(filepath.parent)
         text = _extract_text(filepath)
+        _status["files_done"] += 1
         if not text or content_lower not in text.lower():
             return None
         kwic = _build_kwic(text, content_query)
@@ -199,4 +208,5 @@ def search(title_query: str | None, content_query: str | None) -> list[SearchHit
             if result:
                 hits.append(result)
 
+    _status["phase"] = "done"
     return hits

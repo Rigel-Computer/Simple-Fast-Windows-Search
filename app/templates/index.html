@@ -75,6 +75,11 @@
          </div>
       </form>
 
+      <div id="progress" style="display:none">
+         <div class="progress-count" id="progressCount"></div>
+         <div class="progress-dir" id="progressDir"></div>
+      </div>
+
       <div id="results">
          <div class="empty">
             <span class="icon">⌕</span>Suchbegriff eingeben und loslegen.
@@ -98,8 +103,33 @@
             .forEach((r) => r.addEventListener("change", updateFields));
          updateFields();
 
+         // Fortschrittsanzeige
+         let pollTimer = null;
+
+         function startPolling() {
+            document.getElementById("progress").style.display = "block";
+            pollTimer = setInterval(async () => {
+               try {
+                  const s = await (await fetch("/status")).json();
+                  document.getElementById("progressCount").textContent =
+                     s.phase === "collecting"
+                        ? "Verzeichnisse einlesen …"
+                        : s.files_done + " / " + s.files_found + " Dateien";
+                  document.getElementById("progressDir").textContent =
+                     s.current_dir;
+               } catch {}
+            }, 400);
+         }
+
+         function stopPolling() {
+            clearInterval(pollTimer);
+            pollTimer = null;
+            document.getElementById("progress").style.display = "none";
+         }
+
          async function stopSearch() {
             await fetch("/stop", { method: "POST" });
+            stopPolling();
          }
 
          document
@@ -122,11 +152,15 @@
                document.getElementById("results").innerHTML =
                   '<div class="empty"><span class="icon">⟳</span>Suche läuft …</div>';
 
+               startPolling();
+
                const resp = await fetch("/search", {
                   method: "POST",
                   body: data,
                });
                const html = await resp.text();
+
+               stopPolling();
                document.getElementById("results").innerHTML = html;
 
                document.getElementById("btnSearch").disabled = false;

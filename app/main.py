@@ -11,9 +11,10 @@
 from fastapi import FastAPI, Form
 from fastapi.responses import HTMLResponse, FileResponse
 from pathlib import Path
+from starlette.concurrency import run_in_threadpool
 import uvicorn
 
-from searcher import search, stop_event
+from searcher import search, stop_event, _status, SEARCH_ROOT
 
 app = FastAPI(title="Internal Search", version="1.0.0")
 
@@ -41,6 +42,15 @@ async def css():
 async def stop():
     stop_event.set()
     return {"status": "stopping"}
+
+
+@app.get("/status")
+async def get_status():
+    s = dict(_status)
+    prefix = str(SEARCH_ROOT)
+    if s["current_dir"].startswith(prefix):
+        s["current_dir"] = s["current_dir"][len(prefix):] or "/"
+    return s
 
 
 # ---------------------------------------------------------------------------
@@ -88,7 +98,7 @@ async def run_search(
     if not title and not content:
         return HTMLResponse('<div class="error">⚠ Bitte mindestens einen Suchbegriff eingeben.</div>', status_code=400)
 
-    hits = search(title, content)
+    hits = await run_in_threadpool(search, title, content)
     stopped = stop_event.is_set()
     return HTMLResponse(_hits_html(hits, len(hits), stopped))
 
