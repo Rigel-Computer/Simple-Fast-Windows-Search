@@ -99,13 +99,23 @@ Zwei vorgefertigte Vorlagen stehen bereit:
 | `.env.example` | Windows-Systemordner | Normale Nutzer |
 | `.env.devops.example` | Windows + Frameworks, TYPO3, WordPress, Python, C++, Go … | Entwickler / CMS |
 
-Gewünschte Vorlage kopieren und in `docker-compose.yml` die passende Zeile einkommentieren:
+Gewünschte Vorlage kopieren:
 
 ```bash
 copy .env.example .env
 # oder
 copy .env.devops.example .env.devops
 ```
+
+Dann in `docker-compose.yml` die passende Zeile einkommentieren – **immer nur eine**:
+
+```yaml
+env_file:
+   - .env          # Standard
+   # - .env.devops # Entwicklung
+```
+
+> **Wichtig:** Beide Vorlagen definieren `EXCLUDE_DIRS`. Werden beide Zeilen gleichzeitig aktiviert, überschreibt die zweite den Wert der ersten – eigene Ergänzungen in der ersten Datei gehen verloren.
 
 ### Variablen
 

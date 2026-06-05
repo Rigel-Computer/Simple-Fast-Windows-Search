@@ -1,7 +1,14 @@
 # =============================================================================
 # Internal Search – docker-compose.yml
 # =============================================================================
-# Konfiguration: .env.example → .env kopieren und anpassen
+# Konfiguration:
+#   Gewünschte Vorlage kopieren und unten unter env_file einkommentieren.
+#   Standard:    copy .env.example .env
+#   Entwicklung: copy .env.devops.example .env.devops
+#
+# ⚠ WICHTIG – immer nur EINE env_file-Zeile aktiv lassen:
+#   Beide Dateien definieren EXCLUDE_DIRS. Sind beide aktiv, überschreibt
+#   die zweite den Wert der ersten – eigene Ergänzungen gehen verloren.
 #
 # Erster Start:  docker compose up --build
 # Folgestarts:   docker compose up
@@ -26,4 +33,5 @@ services:
       env_file:
          - .env              # Standard:    copy .env.example .env
          # - .env.devops     # Entwicklung: copy .env.devops.example .env.devops
+         # ⚠ Nur EINE Zeile aktiv lassen (siehe Hinweis im Header)
       restart: "no"

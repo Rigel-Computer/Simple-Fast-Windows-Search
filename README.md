@@ -99,13 +99,23 @@ Two ready-to-use configuration presets are available:
 | `.env.example` | Windows system folders | Regular users |
 | `.env.devops.example` | Windows + frameworks, TYPO3, WordPress, Python, C++, Go … | Developers / CMS |
 
-Copy the desired preset and uncomment the matching line in `docker-compose.yml`:
+Copy the desired preset:
 
 ```bash
 copy .env.example .env
 # or
 copy .env.devops.example .env.devops
 ```
+
+Then uncomment the matching line in `docker-compose.yml` — **only one at a time**:
+
+```yaml
+env_file:
+   - .env          # Standard
+   # - .env.devops # Development
+```
+
+> **Important:** Both presets define `EXCLUDE_DIRS`. If both lines are active simultaneously, the second overrides the first — any custom entries in the first file will be silently lost.
 
 ### Variables
 
