@@ -134,6 +134,71 @@
                '<div class="empty"><span class="icon">⏹</span>Wird abgebrochen …</div>';
          }
 
+         function exportMd() {
+            const hits = document.querySelectorAll('#results .hit');
+            if (!hits.length) return;
+
+            const now = new Date();
+            const today = now.toISOString().slice(0, 10);
+            const dd  = String(now.getDate()).padStart(2, '0');
+            const mm  = String(now.getMonth() + 1).padStart(2, '0');
+            const yy  = String(now.getFullYear()).slice(2);
+            const dateStr = `${dd}.${mm}.${yy}`;
+
+            const titleQ   = document.getElementById('title_query').value.trim();
+            const contentQ = document.getElementById('content_query').value.trim();
+            const queryStr = [titleQ, contentQ].filter(Boolean).join(' + ') || '–';
+            const esc      = s => s.replace(/\|/g, '\\|');
+            const sanitize = s => s.replace(/[^\w\-äöüÄÖÜß]/g, '_')
+                                    .replace(/_+/g, '_')
+                                    .replace(/^_|_$/g, '');
+
+            let filename;
+            if (titleQ && contentQ) {
+               filename = `Search_for_'${sanitize(titleQ)}'_and_'${sanitize(contentQ)}'_${dateStr}.md`;
+            } else if (titleQ) {
+               filename = `Search_for_'${sanitize(titleQ)}'_${dateStr}.md`;
+            } else {
+               filename = `Search_for_'${sanitize(contentQ)}'_${dateStr}.md`;
+            }
+
+            let md = `# Suchergebnisse – „${queryStr}"\n`;
+            md += `_Exportiert am ${today}_\n\n`;
+            md += `| Dateiname | Geändert | Pfad |\n`;
+            md += `|-----------|----------|------|\n`;
+
+            hits.forEach(hit => {
+               md += `| ${esc(hit.dataset.filename || '')} | ${hit.dataset.mtime || ''} | ${esc(hit.dataset.filepath || '')} |\n`;
+            });
+
+            const blob = new Blob([md], { type: 'text/markdown' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+         }
+
+         function sortHits(btn, by) {
+            const container = document.getElementById('results');
+            const hits = Array.from(container.querySelectorAll('.hit'));
+
+            hits.sort((a, b) => {
+               if (by === 'date') {
+                  return (b.dataset.mtime || '').localeCompare(a.dataset.mtime || '');
+               } else if (by === 'name') {
+                  return (a.dataset.filename || '').localeCompare(b.dataset.filename || '', 'de', { sensitivity: 'base' });
+               } else {
+                  return (a.dataset.filepath || '').localeCompare(b.dataset.filepath || '', 'de', { sensitivity: 'base' });
+               }
+            });
+
+            hits.forEach(hit => container.appendChild(hit));
+
+            container.querySelectorAll('.btn-sort').forEach(b => b.classList.remove('btn-sort-active'));
+            btn.classList.add('btn-sort-active');
+         }
+
          document
             .getElementById("searchForm")
             .addEventListener("submit", async function (e) {
@@ -164,6 +229,9 @@
 
                stopPolling();
                document.getElementById("results").innerHTML = html;
+
+               const dateBtn = document.querySelector('#results .btn-sort[data-sort="date"]');
+               if (dateBtn) sortHits(dateBtn, 'date');
 
                document.getElementById("btnSearch").disabled = false;
                document.getElementById("btnStop").style.display = "none";

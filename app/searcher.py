@@ -13,6 +13,7 @@
 
 import os
 import threading
+from datetime import datetime
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
@@ -61,6 +62,7 @@ class SearchHit:
     filepath: str           # Vollständiger Pfad
     filename: str           # Nur Dateiname
     match_type: str         # "title", "content", oder "both"
+    mtime: str = ""         # Änderungsdatum (YYYY-MM-DD)
     kwic: list[str] = field(default_factory=list)  # KWIC-Snippets
 
 
@@ -172,7 +174,12 @@ def search(title_query: str | None, content_query: str | None) -> list[SearchHit
     if not content_query:
         _status["phase"] = "done"
         return [
-            SearchHit(filepath=str(f), filename=f.name, match_type="title")
+            SearchHit(
+                filepath=str(f),
+                filename=f.name,
+                match_type="title",
+                mtime=datetime.fromtimestamp(f.stat().st_mtime).strftime("%Y-%m-%d"),
+            )
             for f in files
         ]
 
@@ -194,7 +201,8 @@ def search(title_query: str | None, content_query: str | None) -> list[SearchHit
             filepath=str(filepath),
             filename=filepath.name,
             match_type=match_type,
-            kwic=kwic
+            mtime=datetime.fromtimestamp(filepath.stat().st_mtime).strftime("%Y-%m-%d"),
+            kwic=kwic,
         )
 
     with ThreadPoolExecutor(max_workers=6) as executor:

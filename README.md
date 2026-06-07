@@ -12,6 +12,9 @@ Search by **filename** and/or **file content** with KWIC output _(Keyword in Con
 - **Content search** – full-text search in `.pdf`, `.md`, and `.txt` files
 - **KWIC output** – each match shown with 10 words of surrounding context
 - **Two-stage logic** – title filter runs first; content search only on matching files
+- **Modification date** – last-modified date shown for every result
+- **Sort results** – sort by date (newest first, default), filename, or path with one click
+- **Export as Markdown** – download results as a `.md` table; filename reflects the search terms and export date (e.g. `Search_for_'rechnung'_and_'2025'_07.06.26.md`)
 - **Live progress** – current directory and file count shown during search
 - **Web frontend** – runs in the browser at `http://localhost:8181`
 - **Read-only** – no write or delete access to your file system possible
@@ -63,9 +66,19 @@ The search term is matched against the full text of all filtered files.
 
 For each match:
 
-- Filename
+- Filename and last-modified date
 - Full path
 - KWIC: 10 words before the match – **[MATCH]** – 10 words after
+
+Results are sorted by modification date (newest first) by default. Use the **Datum / Name / Pfad** buttons to re-sort at any time.
+
+Click **⬇ Export .md** to download the current result list as a Markdown table. The filename encodes what was searched and when:
+
+```
+Search_for_'[title]'_and_'[content]'_DD.MM.YY.md   ← both fields
+Search_for_'[title]'_DD.MM.YY.md                    ← title only
+Search_for_'[content]'_DD.MM.YY.md                  ← content only
+```
 
 ---
 

@@ -31,7 +31,7 @@ services:
       volumes:
          - C:\:/search-root:ro
       env_file:
-         - .env              # Standard:    copy .env.example .env
-         # - .env.devops     # Entwicklung: copy .env.devops.example .env.devops
+         #- .env              # Standard:    copy .env.example .env
+         - .env.devops # Entwicklung: copy .env.devops.example .env.devops
          # ⚠ Nur EINE Zeile aktiv lassen (siehe Hinweis im Header)
       restart: "no"

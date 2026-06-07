@@ -12,6 +12,9 @@ Suche nach **Dateititel** und/oder **Dateiinhalt** mit KWIC-Ausgabe _(Keyword in
 - **Inhaltssuche** – Volltext in `.pdf`, `.md` und `.txt`
 - **KWIC-Ausgabe** – Treffer mit je 10 Wörtern Kontext
 - **Zweistufige Logik** – Titelfilter zuerst, Inhaltssuche nur bei Treffern
+- **Änderungsdatum** – jeder Treffer zeigt das Datum der letzten Änderung
+- **Ergebnisse sortieren** – per Klick nach Datum (neueste zuerst, Standard), Name oder Pfad
+- **Export als Markdown** – Ergebnisliste als `.md`-Tabelle herunterladen; Dateiname kodiert Suchbegriffe und Datum (z.B. `Search_for_'rechnung'_and_'2025'_07.06.26.md`)
 - **Fortschrittsanzeige** – aktueller Ordner und Datei-Zähler während der Suche
 - **Webfrontend** – läuft im Browser unter `http://localhost:8181`
 - **Read-Only** – kein Schreib- oder Löschzugriff auf die Festplatte möglich
@@ -63,9 +66,19 @@ Der Suchbegriff wird im Volltext der gefilterten Dateien gesucht.
 
 Für jeden Treffer:
 
-- Dateiname
+- Dateiname und Änderungsdatum
 - Vollständiger Pfad
 - KWIC: 10 Wörter vor dem Treffer – **[TREFFER]** – 10 Wörter danach
+
+Die Ergebnisse erscheinen automatisch nach Datum sortiert (neueste oben). Über die Buttons **Datum / Name / Pfad** lässt sich die Sortierung jederzeit ändern.
+
+Mit **⬇ Export .md** wird die aktuelle Liste als Markdown-Tabelle heruntergeladen. Der Dateiname spiegelt die Suchabfrage wider:
+
+```
+Search_for_'[Titel]'_and_'[Begriff]'_TT.MM.JJ.md   ← beide Felder
+Search_for_'[Titel]'_TT.MM.JJ.md                    ← nur Titel
+Search_for_'[Begriff]'_TT.MM.JJ.md                  ← nur Inhalt
+```
 
 ---
 

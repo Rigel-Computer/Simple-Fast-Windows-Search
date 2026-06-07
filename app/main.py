@@ -10,6 +10,7 @@
 
 from fastapi import FastAPI, Form
 from fastapi.responses import HTMLResponse, FileResponse
+from html import escape
 from pathlib import Path
 from starlette.concurrency import run_in_threadpool
 import uvicorn
@@ -58,15 +59,25 @@ async def get_status():
 # ---------------------------------------------------------------------------
 
 def _hits_html(hits: list, hit_count: int, stopped: bool = False) -> str:
-    header = ""
+    export_btn = '<button class="btn-export" onclick="exportMd()">⬇ Export .md</button>'
+
     if stopped:
-        header = f'<div class="result-header"><span class="stopped">⏹ Abgebrochen – {hit_count} Treffer bis dahin</span></div>'
+        header = f'<div class="result-header"><span class="stopped">⏹ Abgebrochen – {hit_count} Treffer bis dahin</span>{export_btn}</div>'
     elif not hits:
         return '<div class="result-header"><span class="no-results">Keine Treffer gefunden</span></div>'
     else:
-        header = f'<div class="result-header"><span class="count">{hit_count} Treffer</span></div>'
+        header = f'<div class="result-header"><span class="count">{hit_count} Treffer</span>{export_btn}</div>'
 
-    parts = [header]
+    sort_controls = (
+        '<div class="sort-controls">'
+        '<span class="sort-label">Sortieren:</span>'
+        '<button class="btn-sort" data-sort="date" onclick="sortHits(this,\'date\')">Datum</button>'
+        '<button class="btn-sort" data-sort="name" onclick="sortHits(this,\'name\')">Name</button>'
+        '<button class="btn-sort" data-sort="path" onclick="sortHits(this,\'path\')">Pfad</button>'
+        '</div>'
+    )
+
+    parts = [header, sort_controls]
 
     for hit in hits:
         kwic_html = ""
@@ -77,10 +88,16 @@ def _hits_html(hits: list, hit_count: int, stopped: bool = False) -> str:
                 items += f'<div class="kwic-item">{highlighted}</div>'
             kwic_html = f'<div class="kwic-list">{items}</div>'
 
+        safe_filename = escape(hit.filename)
+        safe_filepath = escape(hit.filepath)
+
         parts.append(f"""
-        <div class="hit">
-          <div class="hit-header"><span class="hit-filename">{hit.filename}</span></div>
-          <div class="hit-path">{hit.filepath}</div>
+        <div class="hit" data-filename="{safe_filename}" data-filepath="{safe_filepath}" data-mtime="{hit.mtime}">
+          <div class="hit-header">
+            <span class="hit-filename">{safe_filename}</span>
+            <span class="hit-mtime">{hit.mtime}</span>
+          </div>
+          <div class="hit-path">{safe_filepath}</div>
           {kwic_html}
         </div>""")
 
